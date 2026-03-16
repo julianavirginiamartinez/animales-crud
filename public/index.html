@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Animales</title>
+</head>
+
+<body style="background-color:#d48dc2;">
+
+<h1>Lista de Animales</h1>
+
+<input id="animal" placeholder="Nombre">
+<input id="especie" placeholder="Especie">
+
+<button onclick="agregar()">Agregar</button>
+
+<br><br>
+
+<table border="1">
+
+<thead>
+<tr>
+<th>ID</th>
+<th>Nombre</th>
+<th>Especie</th>
+</tr>
+</thead>
+
+<tbody id="tabla"></tbody>
+
+</table>
+
+
+<script>
+/**JSON permite enviar datos estructurados del
+ servidor al navegador de una forma que JavaScript puede leer fácilmente.*/
+
+  /**
+1. Inicias el servidor
+2. El servidor queda escuchando
+3. Abres http://localhost:3000
+4. El servidor envía index.html
+5. El navegador ejecuta el JavaScript
+6. Se ejecuta fetch("/animales")
+7. El servidor consulta la base de datos
+8. Devuelve los animales
+9. El HTML crea la tabla*/
+
+async function cargarAnimales(){
+
+  const res = await fetch("/animales"); /*
+fetch("/animales") envía una petición al servidor para que
+ ejecute la ruta /animales, consulta la base de datos con 
+SELECT * FROM Animales y obtiene los registros.
+Luego los envía al navegador en formato JSON usando res.json().
+El await hace que el navegador espere la respuesta del servidor antes 
+de continuar con la siguiente línea de código. La respuesta se guarda 
+en la variable res.
+*/
+  const animales = await res.json(); /*res.json() lee la respuesta del servidor y convierte el JSON en un 
+array de objetos de JavaScript.
+El await hace que el programa espere hasta que esa conversión termine.
+El resultado se guarda en la variable animales y luego ese array de 
+objetos se recorre para crear las filas de la tabla en el HTML.*/
+
+  let html="";
+
+  animales.forEach(a=>{
+
+    html+=`
+    <tr>
+      <td>${a.idAnimal}</td>
+      <td>${a.animal}</td>
+      <td>${a.especie}</td>
+    </tr>
+    `;
+
+  });
+
+  document.getElementById("tabla").innerHTML=html; /**Busca el elemento del HTML con id
+   "tabla" y coloca dentro de él el contenido de la variable html, que contiene las filas generadas 
+   con los animales. */
+
+}
+
+function agregar(){
+
+  const animal=document.getElementById("animal").value; /*buscan los inputs del HTML y toman lo que el 
+  usuario escribió */
+  const especie=document.getElementById("especie").value;
+
+  window.location="/agregar/"+animal+"/"+especie; /*construye una url y con window.location redirige al 
+  navegador a esa ruta, entonces el navegador hace una petición al servidor, el serv ejecuta la ruta y 
+  por lo tanto la consulta sql y guarda los animales*/
+
+}
+
+cargarAnimales();
+/**Se llama a la función cargarAnimales() al final del script para que se ejecute automáticamente
+ *  cuando la página se carga. Esto permite pedir los datos al servidor y llenar la tabla sin necesidad 
+ * de que el usuario presione un botón.*/
+
+
+</script>
+
+</body>
+</html>
